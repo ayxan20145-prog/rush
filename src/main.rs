@@ -1,3 +1,4 @@
+#[derive(Debug)]
 enum Token {
     Name(String),
     Value(i32),
@@ -12,6 +13,24 @@ struct Lexer {
     position: usize,
 }
 
+impl Lexer {
+    fn new(source: &str) -> Self {
+        Self {
+            source: source.chars().collect(),
+            position: 0,
+        }
+    }
+    fn current(&self) -> Option<char> {
+        self.source.get(self.position).copied()
+    }
+    fn advance(&mut self) {
+        self.position += 1;
+    }
+}
+
 fn main() {
-    println!("Hello, world!");
+    let mut lexer = Lexer::new("let hi = 5");
+    println!("{:?}", lexer.current().unwrap());
+    lexer.advance();
+    println!("{:?}", lexer.current().unwrap());
 }
