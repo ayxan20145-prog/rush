@@ -16,6 +16,11 @@ enum Statement {
     }
 }
 
+#[derive(Debug)]
+struct Program {
+    statements: Vec<Statement>,
+}
+
 struct Lexer {
     source: Vec<char>,
     position: usize,
@@ -181,10 +186,22 @@ impl Parser {
 
         Statement::Decleration { name, value }
     }
+
+    fn parse_program(&mut self) -> Program {
+        let mut statements = Vec::new();
+
+        while self.current() != Token::Eof {
+            statements.push(self.parse_statement());
+        }
+
+        Program { statements }
+    }
 }
 
 fn main() {
     let mut lexer = Lexer::new("let hi = 5");
     let tokens = lexer.tokenize();
-    let parser = Parser::new(tokens);
+    let mut parser = Parser::new(tokens);
+    let program = parser.parse_program();
+    println!("{:#?}", program);
 }
