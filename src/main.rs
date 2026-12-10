@@ -1,4 +1,4 @@
-#[derive(Debug)]
+#[derive(Debug, PartialEq)]
 enum Token {
     Name(String),
     Value(i32),
@@ -20,12 +20,15 @@ impl Lexer {
             position: 0,
         }
     }
+
     fn current(&self) -> Option<char> {
         self.source.get(self.position).copied()
     }
+
     fn advance(&mut self) {
         self.position += 1;
     }
+
     fn next_token(&mut self) -> Token {
         loop {
             match self.current() {
@@ -97,9 +100,27 @@ impl Lexer {
             }
         }
     }
+
+    fn tokenize(&mut self) -> Vec<Token> {
+        let mut tokens = Vec::new();
+
+        loop {
+            let token = self.next_token();
+
+            if token == Token::Eof {
+                tokens.push(Token::Eof);
+                break;
+            }
+
+            tokens.push(token);
+        }
+
+        tokens
+    }
 }
 
 fn main() {
     let mut lexer = Lexer::new("let hi = 5");
-    println!("{:?}", lexer.next_token());
+    let tokens = lexer.tokenize();
+    println!("{:?}", tokens);
 }
