@@ -119,8 +119,22 @@ impl Lexer {
     }
 }
 
+struct Parser {
+    tokens: Vec<Token>,
+    position: usize,
+}
+
+impl Parser {
+    fn new(tokens: Vec<Token>) -> Self {
+        Self {
+            tokens,
+            position: 0,
+        }
+    }
+}
+
 fn main() {
     let mut lexer = Lexer::new("let hi = 5");
     let tokens = lexer.tokenize();
-    println!("{:?}", tokens);
+    let parser = Parser::new(tokens);
 }
