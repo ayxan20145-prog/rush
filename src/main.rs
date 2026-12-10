@@ -8,6 +8,14 @@ enum Token {
     Eof,
 }
 
+#[derive(Debug)]
+enum Statement {
+    Decleration {
+        name: String,
+        value: i32,
+    }
+}
+
 struct Lexer {
     source: Vec<char>,
     position: usize,
@@ -138,6 +146,40 @@ impl Parser {
 
     fn advance(&mut self) {
         self.position += 1;
+    }
+
+    fn parse_statement(&mut self) -> Statement {
+        match self.current() {
+            Token::Let => self.parse_decleration(),
+            other => panic!("expected statement found {:?}", other),
+        }
+    }
+
+    fn parse_decleration(&mut self) -> Statement {
+        self.advance();
+
+        let name = match self.current() {
+            Token::Name(name) => {
+                self.advance();
+                name
+            }
+            _ => panic!("expected name"),
+        };
+
+        match self.current() {
+            Token::Equals => self.advance(),
+            _ => panic!("expected '='"),
+        }
+
+        let value = match self.current() {
+            Token::Value(v) => {
+                self.advance();
+                v
+            }
+            _ => panic!("expected value"),
+        };
+
+        Statement::Decleration { name, value }
     }
 }
 
