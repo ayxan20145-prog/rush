@@ -1,4 +1,4 @@
-#[derive(Debug, PartialEq)]
+#[derive(Debug, PartialEq, Clone)]
 enum Token {
     Name(String),
     Value(i32),
@@ -130,6 +130,14 @@ impl Parser {
             tokens,
             position: 0,
         }
+    }
+
+    fn current(&self) -> Token {
+        self.tokens[self.position].clone()
+    }
+
+    fn advance(&mut self) {
+        self.position += 1;
     }
 }
 
