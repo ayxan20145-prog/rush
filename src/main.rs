@@ -1,9 +1,12 @@
 use std::collections::HashMap;
 
+static KEYWORDS: &[(&str, Token)] = &[("let", Token::Let)];
+
 #[derive(Debug, PartialEq, Clone)]
 enum Token {
     Name(String),
     Value(i32),
+
     Let,
 
     Equals,
@@ -95,10 +98,9 @@ impl Lexer {
                     }
                 }
 
-                if name == "let" {
-                    Token::Let
-                } else {
-                    Token::Name(name)
+                match check_keyword(&name) {
+                    Some(tok) => tok.clone(),
+                    None => Token::Name(name),
                 }
             }
 
@@ -223,4 +225,13 @@ fn main() {
     let mut interpreter = Interpreter::new(statements);
     interpreter.run();
     println!("{:?}", interpreter.variables);
+}
+
+fn check_keyword(name: &str) -> Option<Token> {
+    for kw in KEYWORDS {
+        if kw.0 == name {
+            return Some(kw.1.clone());
+        }
+    }
+    None
 }
