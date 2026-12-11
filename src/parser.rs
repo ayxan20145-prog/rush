@@ -28,7 +28,7 @@ impl Parser {
         match self.current() {
             Token::Let => self.parse_decleration(),
             Token::Cd => self.parse_cd(),
-            other => panic!("expected statement found {:?}", other),
+            _ => self.parse_other(),
         }
     }
 
@@ -65,6 +65,18 @@ impl Parser {
         };
 
         Statement::Cd { path }
+    }
+
+    fn parse_other(&mut self) -> Statement {
+        let name = match self.current() {
+            Token::Name(name) => {
+                self.advance();
+                name
+            }
+            _ => panic!("expected name"),
+        };
+
+        Statement::Other { name }
     }
 
     fn parse_expression(&mut self) -> Expression {
