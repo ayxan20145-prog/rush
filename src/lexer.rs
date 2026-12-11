@@ -1,4 +1,4 @@
-use crate::token::{KEYWORDS, Token, check_keyword};
+use crate::token::{Token, check_keyword};
 
 pub struct Lexer {
     source: Vec<char>,

@@ -1,3 +1,4 @@
+use crate::{interpreter::Interpreter, lexer::Lexer, parser::Parser};
 use std::{
     env, fs,
     io::{self, Write},
@@ -30,6 +31,13 @@ impl Shell {
 
             let mut input = String::new();
             io::stdin().read_line(&mut input).unwrap();
+
+            let mut lexer = Lexer::new(&input);
+            let tokens = lexer.tokenize();
+            let mut parser = Parser::new(tokens);
+            let statements = parser.parse_program();
+            let mut interpreter = Interpreter::new(statements);
+            interpreter.run();
         }
     }
 
