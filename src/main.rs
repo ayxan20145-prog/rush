@@ -15,11 +15,6 @@ enum Statement {
     Decleration { name: String, value: i32 },
 }
 
-#[derive(Debug)]
-struct Program {
-    statements: Vec<Statement>,
-}
-
 struct Lexer {
     source: Vec<char>,
     position: usize,
@@ -186,27 +181,36 @@ impl Parser {
         Statement::Decleration { name, value }
     }
 
-    fn parse_program(&mut self) -> Program {
+    fn parse_program(&mut self) -> Vec<Statement> {
         let mut statements = Vec::new();
 
         while self.current() != Token::Eof {
             statements.push(self.parse_statement());
         }
 
-        Program { statements }
+        statements
     }
 }
 
 struct Interpreter {
-    program: Program,
+    statements: Vec<Statement>,
     variables: HashMap<String, i32>,
 }
 
 impl Interpreter {
-    fn new(program: Program) -> Self {
+    fn new(statements: Vec<Statement>) -> Self {
         Interpreter {
-            program,
+            statements,
             variables: HashMap::new(),
+        }
+    }
+    fn run(&mut self) {
+        for stmt in &self.statements {
+            match stmt {
+                Statement::Decleration { name, value } => {
+                    self.variables.insert(name.clone(), *value);
+                }
+            }
         }
     }
 }
@@ -215,6 +219,8 @@ fn main() {
     let mut lexer = Lexer::new("let hi = 5");
     let tokens = lexer.tokenize();
     let mut parser = Parser::new(tokens);
-    let program = parser.parse_program();
-    let interpreter = Interpreter::new(program);
+    let statements = parser.parse_program();
+    let mut interpreter = Interpreter::new(statements);
+    interpreter.run();
+    println!("{:?}", interpreter.variables);
 }
