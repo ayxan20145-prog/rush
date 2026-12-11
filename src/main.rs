@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 #[derive(Debug, PartialEq, Clone)]
 enum Token {
     Name(String),
@@ -10,10 +12,7 @@ enum Token {
 
 #[derive(Debug)]
 enum Statement {
-    Decleration {
-        name: String,
-        value: i32,
-    }
+    Decleration { name: String, value: i32 },
 }
 
 #[derive(Debug)]
@@ -63,7 +62,7 @@ impl Lexer {
                 self.advance();
                 Token::Equals
             }
-            
+
             Some(c) if c.is_ascii_digit() => {
                 let mut number = String::new();
 
@@ -198,10 +197,24 @@ impl Parser {
     }
 }
 
+struct Interpreter {
+    program: Program,
+    variables: HashMap<String, i32>,
+}
+
+impl Interpreter {
+    fn new(program: Program) -> Self {
+        Interpreter {
+            program,
+            variables: HashMap::new(),
+        }
+    }
+}
+
 fn main() {
     let mut lexer = Lexer::new("let hi = 5");
     let tokens = lexer.tokenize();
     let mut parser = Parser::new(tokens);
     let program = parser.parse_program();
-    println!("{:#?}", program);
+    let interpreter = Interpreter::new(program);
 }
