@@ -2,7 +2,7 @@ use crate::{interpreter::Interpreter, lexer::Lexer, parser::Parser};
 use std::{
     env, fs,
     io::{self, Write},
-    path::PathBuf,
+    path::{Path, PathBuf},
 };
 
 pub struct Shell {
@@ -31,6 +31,7 @@ impl Shell {
 
             let mut input = String::new();
             io::stdin().read_line(&mut input).unwrap();
+            let input = input.trim();
 
             let mut lexer = Lexer::new(&input);
             let tokens = lexer.tokenize();
@@ -46,8 +47,14 @@ impl Shell {
             "[{}@{}:{}]$ ",
             self.user,
             self.host,
-            self.cwd.to_string_lossy()
+            shorten_path(&self.cwd)
         );
         io::stdout().flush().unwrap();
     }
+}
+
+fn shorten_path(path: &Path) -> String {
+    let home = env::var("HOME").unwrap();
+    let path = path.to_string_lossy();
+    path.replace(&home, "~")
 }
