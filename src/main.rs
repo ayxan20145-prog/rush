@@ -9,13 +9,24 @@ enum Token {
 
     Let,
 
+    Plus,
+    Minus,
+    Star,
+    Slash,
     Equals,
     Eof,
 }
 
 #[derive(Debug)]
 enum Statement {
-    Decleration { name: String, value: i32 },
+    Decleration { name: String, value: Expression },
+}
+
+#[derive(Debug)]
+enum Expression {
+    Value(i32),
+    Operation(Box<Expression>, Token, Box<Expression>),
+    Variable(String),
 }
 
 struct Lexer {
@@ -55,6 +66,26 @@ impl Lexer {
 
         match self.current() {
             None => Token::Eof,
+
+            Some('+') => {
+                self.advance();
+                Token::Plus
+            }
+
+            Some('-') => {
+                self.advance();
+                Token::Minus
+            }
+
+            Some('*') => {
+                self.advance();
+                Token::Star
+            }
+
+            Some('/') => {
+                self.advance();
+                Token::Slash
+            }
 
             Some('=') => {
                 self.advance();
@@ -172,15 +203,51 @@ impl Parser {
             _ => panic!("expected '='"),
         }
 
-        let value = match self.current() {
+        let value = self.parse_expression();
+
+        Statement::Decleration { name, value }
+    }
+
+    fn parse_expression(&mut self) -> Expression {
+        let mut left = match self.current() {
             Token::Value(v) => {
                 self.advance();
-                v
+                Expression::Value(v)
+            }
+            Token::Name(n) => {
+                self.advance();
+                Expression::Variable(n)
             }
             _ => panic!("expected value"),
         };
 
-        Statement::Decleration { name, value }
+        loop {
+            let op = match self.current() {
+                Token::Plus | Token::Minus | Token::Star | Token::Slash => {
+                    let op = self.current();
+                    self.advance();
+                    op
+                }
+
+                _ => break,
+            };
+
+            let right = match self.current() {
+                Token::Value(v) => {
+                    self.advance();
+                    Expression::Value(v)
+                }
+                Token::Name(n) => {
+                    self.advance();
+                    Expression::Variable(n)
+                }
+                _ => panic!("expected value"),
+            };
+
+            left = Expression::Operation(Box::new(left), op, Box::new(right));
+        }
+
+        left
     }
 
     fn parse_program(&mut self) -> Vec<Statement> {
@@ -206,11 +273,34 @@ impl Interpreter {
             variables: HashMap::new(),
         }
     }
+
     fn run(&mut self) {
         for stmt in &self.statements {
             match stmt {
                 Statement::Decleration { name, value } => {
-                    self.variables.insert(name.clone(), *value);
+                    let v = self.eval(value);
+                    self.variables.insert(name.clone(), v);
+                }
+            }
+        }
+    }
+
+    fn eval(&self, expr: &Expression) -> i32 {
+        match expr {
+            Expression::Value(v) => *v,
+            Expression::Variable(n) => *self
+                .variables
+                .get(n)
+                .unwrap_or_else(|| panic!("undefined variable: {}", n)),
+            Expression::Operation(left, op, right) => {
+                let l = self.eval(left);
+                let r = self.eval(right);
+                match op {
+                    Token::Plus => l + r,
+                    Token::Minus => l - r,
+                    Token::Star => l * r,
+                    Token::Slash => l / r,
+                    _ => panic!("how"),
                 }
             }
         }
@@ -218,7 +308,7 @@ impl Interpreter {
 }
 
 fn main() {
-    let mut lexer = Lexer::new("let hi = 5");
+    let mut lexer = Lexer::new("let hi = 5 + 2");
     let tokens = lexer.tokenize();
     let mut parser = Parser::new(tokens);
     let statements = parser.parse_program();
