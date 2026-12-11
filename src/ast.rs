@@ -3,6 +3,7 @@ use crate::token::Token;
 #[derive(Debug)]
 pub enum Statement {
     Decleration { name: String, value: Expression },
+    Cd { path: String },
 }
 
 #[derive(Debug)]

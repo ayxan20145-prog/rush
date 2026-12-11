@@ -1,4 +1,4 @@
-pub static KEYWORDS: &[(&str, Token)] = &[("let", Token::Let)];
+pub static KEYWORDS: &[(&str, Token)] = &[("let", Token::Let), ("cd", Token::Cd)];
 
 pub fn check_keyword(name: &str) -> Option<Token> {
     for kw in KEYWORDS {
@@ -15,6 +15,7 @@ pub enum Token {
     Value(i32),
 
     Let,
+    Cd,
 
     Plus,
     Minus,

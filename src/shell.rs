@@ -27,6 +27,7 @@ impl Shell {
 
     pub fn run(&mut self) {
         while self.running {
+            self.cwd = env::current_dir().unwrap();
             self.prompt();
 
             let mut input = String::new();

@@ -2,7 +2,7 @@ use crate::{
     ast::{Expression, Statement},
     token::Token,
 };
-use std::collections::HashMap;
+use std::{collections::HashMap, env};
 
 pub struct Interpreter {
     statements: Vec<Statement>,
@@ -23,6 +23,11 @@ impl Interpreter {
                 Statement::Decleration { name, value } => {
                     let v = self.eval(value);
                     self.variables.insert(name.clone(), v);
+                }
+                Statement::Cd { path } => {
+                    if let Err(e) = env::set_current_dir(path) {
+                        println!("{}", e);
+                    }
                 }
             }
         }
