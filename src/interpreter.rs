@@ -1,6 +1,6 @@
 use crate::{
     ast::{Expression, Statement},
-    token::token,
+    token::Token,
 };
 use std::collections::HashMap;
 
