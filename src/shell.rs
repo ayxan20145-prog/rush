@@ -6,7 +6,6 @@ use std::{
 };
 
 pub struct Shell {
-    running: bool,
     cwd: PathBuf,
     user: String,
     host: String,
@@ -15,7 +14,6 @@ pub struct Shell {
 impl Shell {
     pub fn new() -> Self {
         Self {
-            running: true,
             cwd: env::current_dir().unwrap(),
             user: env::var("USER").unwrap_or("unknown".to_string()),
             host: fs::read_to_string("/etc/hostname")
@@ -26,7 +24,7 @@ impl Shell {
     }
 
     pub fn run(&mut self) {
-        while self.running {
+        loop {
             self.cwd = env::current_dir().unwrap();
             self.prompt();
 

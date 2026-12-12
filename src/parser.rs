@@ -28,6 +28,7 @@ impl Parser {
         match self.current() {
             Token::Let => self.parse_decleration(),
             Token::Cd => self.parse_cd(),
+            Token::Exit => self.parse_exit(),
             _ => self.parse_other(),
         }
     }
@@ -77,6 +78,12 @@ impl Parser {
         };
 
         Statement::Other { name }
+    }
+
+    fn parse_exit(&mut self) -> Statement {
+        self.advance();
+
+        Statement::Exit
     }
 
     fn parse_expression(&mut self) -> Expression {

@@ -2,7 +2,11 @@ use crate::{
     ast::{Expression, Statement},
     token::Token,
 };
-use std::{collections::HashMap, env, process::Command};
+use std::{
+    collections::HashMap,
+    env,
+    process::{Command, exit},
+};
 
 pub struct Interpreter {
     statements: Vec<Statement>,
@@ -37,6 +41,9 @@ impl Interpreter {
                         eprintln!("{}", e);
                     }
                 },
+                Statement::Exit => {
+                    exit(0);
+                }
             }
         }
     }

@@ -5,6 +5,7 @@ pub enum Statement {
     Decleration { name: String, value: Expression },
     Cd { path: String },
     Other { name: String },
+    Exit,
 }
 
 #[derive(Debug)]
