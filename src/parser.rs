@@ -77,7 +77,18 @@ impl Parser {
             _ => panic!("expected name"),
         };
 
-        Statement::Other { name }
+        let mut args = Vec::new();
+        loop {
+            match self.current() {
+                Token::Newline | Token::Eof => break,
+                Token::Name(_) | Token::Value(_) => {
+                    args.push(self.parse_expression());
+                }
+                other => panic!("unexpected token in args: {:?}", other),
+            }
+        }
+
+        Statement::Other { name, args }
     }
 
     fn parse_exit(&mut self) -> Statement {
@@ -131,8 +142,15 @@ impl Parser {
     pub fn parse_program(&mut self) -> Vec<Statement> {
         let mut statements = Vec::new();
 
-        while self.current() != Token::Eof {
-            statements.push(self.parse_statement());
+        loop {
+            match self.current() {
+                Token::Eof => break,
+                Token::Newline => {
+                    self.advance();
+                    continue;
+                }
+                _ => statements.push(self.parse_statement()),
+            }
         }
 
         statements

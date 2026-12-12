@@ -27,5 +27,6 @@ pub enum Token {
     Star,
     Slash,
     Equals,
+    Newline,
     Eof,
 }

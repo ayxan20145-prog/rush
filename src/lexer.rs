@@ -24,19 +24,20 @@ impl Lexer {
     fn next_token(&mut self) -> Token {
         loop {
             match self.current() {
-                Some(c) => {
-                    if c.is_whitespace() {
-                        self.advance();
-                    } else {
-                        break;
-                    }
+                Some(c) if c.is_whitespace() && c != '\n' => {
+                    self.advance();
                 }
-                None => break,
+                _ => break,
             }
         }
 
         match self.current() {
             None => Token::Eof,
+
+            Some('\n') => {
+                self.advance();
+                Token::Newline
+            }
 
             Some('+') => {
                 self.advance();

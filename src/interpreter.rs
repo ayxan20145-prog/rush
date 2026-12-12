@@ -33,14 +33,20 @@ impl Interpreter {
                         println!("{}", e);
                     }
                 }
-                Statement::Other { name } => match Command::new(name).spawn() {
-                    Ok(mut child) => {
-                        child.wait().unwrap();
+                Statement::Other { name, args } => {
+                    let mut cmd = Command::new(name);
+                    for arg in args {
+                        let s = match arg {
+                            Expression::Variable(v) => v.clone(),
+                            other => self.eval(other).to_string(),
+                        };
+                        cmd.arg(s);
                     }
-                    Err(e) => {
-                        eprintln!("{}", e);
+
+                    if let Err(e) = cmd.status() {
+                        eprintln!("{}: {}", name, e);
                     }
-                },
+                }
                 Statement::Exit => {
                     exit(0);
                 }
