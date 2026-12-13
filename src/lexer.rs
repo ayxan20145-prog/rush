@@ -97,22 +97,30 @@ impl Lexer {
 
             Some(c) if c.is_ascii_digit() => {
                 let mut number = String::new();
+                let mut is_float = false;
 
                 loop {
                     match self.current() {
-                        Some(c) => {
-                            if c.is_ascii_digit() {
-                                number.push(c);
-                                self.advance();
-                            } else {
-                                break;
-                            }
+                        Some(c) if c.is_ascii_digit() => {
+                            number.push(c);
+                            self.advance();
                         }
-                        None => break,
+
+                        Some('.') if !is_float => {
+                            is_float = true;
+                            number.push('.');
+                            self.advance();
+                        }
+
+                        _ => break,
                     }
                 }
 
-                Token::Value(Value::Int(number.parse().unwrap()))
+                if is_float {
+                    Token::Value(Value::Float(number.parse().unwrap()))
+                } else {
+                    Token::Value(Value::Int(number.parse().unwrap()))
+                }
             }
 
             Some(c) if c.is_alphabetic() => {

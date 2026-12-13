@@ -36,6 +36,7 @@ pub enum Token {
 #[derive(Debug, PartialEq, Clone)]
 pub enum Value {
     Int(i32),
+    Float(f64),
     Str(String),
 }
 
@@ -43,6 +44,7 @@ impl fmt::Display for Value {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Value::Int(v) => write!(f, "{}", v),
+            Value::Float(v) => write!(f, "{}", v),
             Value::Str(v) => write!(f, "{}", v),
         }
     }

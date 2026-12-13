@@ -67,20 +67,32 @@ impl Interpreter {
                 let r = self.eval(right);
                 match op {
                     Token::Plus => match (l, r) {
-                        (Value::Int(i1), Value::Int(i2)) => Value::Int(i1 + i2),
-                        (Value::Str(s1), Value::Str(s2)) => Value::Str(s1 + &s2),
+                        (Value::Int(a), Value::Int(b)) => Value::Int(a + b),
+                        (Value::Int(a), Value::Float(b)) => Value::Float(a as f64 + b),
+                        (Value::Float(a), Value::Float(b)) => Value::Float(a + b),
+                        (Value::Float(a), Value::Int(b)) => Value::Float(a + b as f64),
+                        (Value::Str(a), Value::Str(b)) => Value::Str(a + &b),
                         _ => panic!("cant add"),
                     },
                     Token::Minus => match (l, r) {
-                        (Value::Int(i1), Value::Int(i2)) => Value::Int(i1 - i2),
+                        (Value::Int(a), Value::Int(b)) => Value::Int(a - b),
+                        (Value::Int(a), Value::Float(b)) => Value::Float(a as f64 - b),
+                        (Value::Float(a), Value::Float(b)) => Value::Float(a - b),
+                        (Value::Float(a), Value::Int(b)) => Value::Float(a - b as f64),
                         _ => panic!("cant sub"),
                     },
                     Token::Star => match (l, r) {
-                        (Value::Int(i1), Value::Int(i2)) => Value::Int(i1 + i2),
+                        (Value::Int(a), Value::Int(b)) => Value::Int(a + b),
+                        (Value::Int(a), Value::Float(b)) => Value::Float(a as f64 * b),
+                        (Value::Float(a), Value::Float(b)) => Value::Float(a * b),
+                        (Value::Float(a), Value::Int(b)) => Value::Float(a * b as f64),
                         _ => panic!("cant mul"),
                     },
                     Token::Slash => match (l, r) {
-                        (Value::Int(i1), Value::Int(i2)) => Value::Int(i1 / i2),
+                        (Value::Int(a), Value::Int(b)) => Value::Int(a / b),
+                        (Value::Int(a), Value::Float(b)) => Value::Float(a as f64 / b),
+                        (Value::Float(a), Value::Float(b)) => Value::Float(a / b),
+                        (Value::Float(a), Value::Int(b)) => Value::Float(a / b as f64),
                         _ => panic!("cant div"),
                     },
                     _ => panic!("how"),
