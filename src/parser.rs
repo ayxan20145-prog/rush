@@ -28,6 +28,7 @@ impl Parser {
         match self.current() {
             Token::Let => self.parse_decleration(),
             Token::Cd => self.parse_cd(),
+            Token::If => self.parse_if(),
             Token::Exit => self.parse_exit(),
             _ => self.parse_other(),
         }
@@ -66,6 +67,61 @@ impl Parser {
         };
 
         Statement::Cd { path }
+    }
+
+    fn parse_if(&mut self) -> Statement {
+        self.advance();
+
+        let condition = self.parse_expression();
+
+        match self.current() {
+            Token::Newline => self.advance(),
+            _ => panic!("expected newline"),
+        }
+
+        let mut body = Vec::new();
+
+        loop {
+            match self.current() {
+                Token::Newline => self.advance(),
+                Token::Else | Token::Endif => break,
+                Token::Eof => panic!("eof in if body"),
+                _ => body.push(self.parse_statement()),
+            }
+        }
+
+        let else_body = if self.current() == Token::Else {
+            self.advance();
+
+            match self.current() {
+                Token::Newline => self.advance(),
+                _ => panic!("expected newline"),
+            }
+            let mut body = Vec::new();
+
+            loop {
+                match self.current() {
+                    Token::Newline => self.advance(),
+                    Token::Else | Token::Endif => break,
+                    Token::Eof => panic!("eof in else body"),
+                    _ => body.push(self.parse_statement()),
+                }
+            }
+
+            self.advance();
+
+            Some(body)
+        } else {
+            None
+        };
+
+        self.advance();
+
+        Statement::If {
+            condition,
+            body,
+            else_body,
+        }
     }
 
     fn parse_other(&mut self) -> Statement {

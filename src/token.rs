@@ -4,6 +4,9 @@ pub static KEYWORDS: &[(&str, Token)] = &[
     ("let", Token::Let),
     ("cd", Token::Cd),
     ("exit", Token::Exit),
+    ("if", Token::If),
+    ("else", Token::Else),
+    ("endif", Token::Endif),
 ];
 
 pub fn check_keyword(name: &str) -> Option<Token> {
@@ -22,6 +25,9 @@ pub enum Token {
 
     Let,
     Cd,
+    If,
+    Else,
+    Endif,
     Exit,
 
     Plus,

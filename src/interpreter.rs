@@ -22,34 +22,62 @@ impl Interpreter {
     }
 
     pub fn run(&mut self) {
-        for stmt in &self.statements {
-            match stmt {
-                Statement::Decleration { name, value } => {
-                    let v = self.eval(value);
-                    self.variables.insert(name.clone(), v);
-                }
-                Statement::Cd { path } => {
-                    if let Err(e) = env::set_current_dir(path) {
-                        println!("{}", e);
-                    }
-                }
-                Statement::Other { name, args } => {
-                    let mut cmd = Command::new(name);
-                    for arg in args {
-                        let s = match arg {
-                            Expression::Variable(v) => v.clone(),
-                            other => self.eval(other).to_string(),
-                        };
-                        cmd.arg(s);
-                    }
+        for stmt in self.statements.clone() {
+            self.run_stmt(&stmt);
+        }
+    }
 
-                    if let Err(e) = cmd.status() {
-                        eprintln!("{}: {}", name, e);
+    fn run_stmt(&mut self, stmt: &Statement) {
+        match stmt {
+            Statement::Decleration { name, value } => {
+                let v = self.eval(value);
+                self.variables.insert(name.clone(), v);
+            }
+            Statement::Cd { path } => {
+                if let Err(e) = env::set_current_dir(path) {
+                    println!("{}", e);
+                }
+            }
+            Statement::If {
+                condition,
+                body,
+                else_body,
+            } => {
+                let condition = self.eval(condition);
+
+                let condition = match condition {
+                    Value::Bool(b) => b,
+                    _ => panic!("condition must be bool"),
+                };
+
+                if condition == true {
+                    for stmt in body {
+                        self.run_stmt(stmt);
                     }
+                } else if else_body.is_some() {
+                    for stmt in else_body.clone().unwrap() {
+                        self.run_stmt(&stmt);
+                    }
+                } else {
+                    return;
                 }
-                Statement::Exit => {
-                    exit(0);
+            }
+            Statement::Other { name, args } => {
+                let mut cmd = Command::new(name);
+                for arg in args {
+                    let s = match arg {
+                        Expression::Variable(v) => v.clone(),
+                        other => self.eval(other).to_string(),
+                    };
+                    cmd.arg(s);
                 }
+
+                if let Err(e) = cmd.status() {
+                    eprintln!("{}: {}", name, e);
+                }
+            }
+            Statement::Exit => {
+                exit(0);
             }
         }
     }
