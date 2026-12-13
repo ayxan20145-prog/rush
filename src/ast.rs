@@ -1,4 +1,4 @@
-use crate::token::Token;
+use crate::token::{Token, Value};
 
 #[derive(Debug)]
 pub enum Statement {
@@ -10,7 +10,7 @@ pub enum Statement {
 
 #[derive(Debug)]
 pub enum Expression {
-    Value(i32),
+    Value(Value),
     Operation(Box<Expression>, Token, Box<Expression>),
     Variable(String),
 }

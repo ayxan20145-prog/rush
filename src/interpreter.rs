@@ -1,6 +1,6 @@
 use crate::{
     ast::{Expression, Statement},
-    token::Token,
+    token::{Token, Value},
 };
 use std::{
     collections::HashMap,
@@ -10,7 +10,7 @@ use std::{
 
 pub struct Interpreter {
     statements: Vec<Statement>,
-    variables: HashMap<String, i32>,
+    variables: HashMap<String, Value>,
 }
 
 impl Interpreter {
@@ -54,21 +54,35 @@ impl Interpreter {
         }
     }
 
-    fn eval(&self, expr: &Expression) -> i32 {
+    fn eval(&self, expr: &Expression) -> Value {
         match expr {
-            Expression::Value(v) => *v,
-            Expression::Variable(n) => *self
+            Expression::Value(v) => v.clone(),
+            Expression::Variable(n) => self
                 .variables
                 .get(n)
-                .unwrap_or_else(|| panic!("undefined variable: {}", n)),
+                .unwrap_or_else(|| panic!("undefined variable: {}", n))
+                .clone(),
             Expression::Operation(left, op, right) => {
                 let l = self.eval(left);
                 let r = self.eval(right);
                 match op {
-                    Token::Plus => l + r,
-                    Token::Minus => l - r,
-                    Token::Star => l * r,
-                    Token::Slash => l / r,
+                    Token::Plus => match (l, r) {
+                        (Value::Int(i1), Value::Int(i2)) => Value::Int(i1 + i2),
+                        (Value::Str(s1), Value::Str(s2)) => Value::Str(s1 + &s2),
+                        _ => panic!("cant add"),
+                    },
+                    Token::Minus => match (l, r) {
+                        (Value::Int(i1), Value::Int(i2)) => Value::Int(i1 - i2),
+                        _ => panic!("cant sub"),
+                    },
+                    Token::Star => match (l, r) {
+                        (Value::Int(i1), Value::Int(i2)) => Value::Int(i1 + i2),
+                        _ => panic!("cant mul"),
+                    },
+                    Token::Slash => match (l, r) {
+                        (Value::Int(i1), Value::Int(i2)) => Value::Int(i1 / i2),
+                        _ => panic!("cant div"),
+                    },
                     _ => panic!("how"),
                 }
             }

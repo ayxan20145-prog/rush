@@ -1,3 +1,5 @@
+use std::fmt;
+
 pub static KEYWORDS: &[(&str, Token)] = &[
     ("let", Token::Let),
     ("cd", Token::Cd),
@@ -16,7 +18,7 @@ pub fn check_keyword(name: &str) -> Option<Token> {
 #[derive(Debug, PartialEq, Clone)]
 pub enum Token {
     Name(String),
-    Value(i32),
+    Value(Value),
 
     Let,
     Cd,
@@ -29,4 +31,19 @@ pub enum Token {
     Equals,
     Newline,
     Eof,
+}
+
+#[derive(Debug, PartialEq, Clone)]
+pub enum Value {
+    Int(i32),
+    Str(String),
+}
+
+impl fmt::Display for Value {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Value::Int(v) => write!(f, "{}", v),
+            Value::Str(v) => write!(f, "{}", v),
+        }
+    }
 }

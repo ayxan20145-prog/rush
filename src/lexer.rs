@@ -1,4 +1,4 @@
-use crate::token::{Token, check_keyword};
+use crate::token::{Token, Value, check_keyword};
 
 pub struct Lexer {
     source: Vec<char>,
@@ -64,6 +64,37 @@ impl Lexer {
                 Token::Equals
             }
 
+            Some('"') => {
+                self.advance();
+                let mut variable = String::new();
+                loop {
+                    match self.current() {
+                        None => panic!("unterminated string"),
+                        Some('"') => {
+                            self.advance();
+                            break;
+                        }
+                        Some('\\') => {
+                            self.advance();
+                            let esc = self.current().expect("unterminated escape in string");
+                            self.advance();
+                            variable.push(match esc {
+                                'n' => '\n',
+                                't' => '\t',
+                                'r' => '\r',
+                                '0' => '\0',
+                                other => panic!("unknown escape: \\{}", other),
+                            });
+                        }
+                        Some(c) => {
+                            self.advance();
+                            variable.push(c);
+                        }
+                    }
+                }
+                Token::Value(Value::Str(variable))
+            }
+
             Some(c) if c.is_ascii_digit() => {
                 let mut number = String::new();
 
@@ -81,7 +112,7 @@ impl Lexer {
                     }
                 }
 
-                Token::Value(number.parse().unwrap())
+                Token::Value(Value::Int(number.parse().unwrap()))
             }
 
             Some(c) if c.is_alphabetic() => {
