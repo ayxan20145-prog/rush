@@ -29,6 +29,12 @@ pub enum Token {
     Star,
     Slash,
     Equals,
+    Less,
+    LessEqual,
+    Greater,
+    GreaterEqual,
+    EqualEqual,
+    NotEqual,
     Newline,
     Eof,
 }
@@ -38,6 +44,7 @@ pub enum Value {
     Int(i32),
     Float(f64),
     Str(String),
+    Bool(bool),
 }
 
 impl fmt::Display for Value {
@@ -46,6 +53,7 @@ impl fmt::Display for Value {
             Value::Int(v) => write!(f, "{}", v),
             Value::Float(v) => write!(f, "{}", v),
             Value::Str(v) => write!(f, "{}", v),
+            Value::Bool(v) => write!(f, "{}", v),
         }
     }
 }

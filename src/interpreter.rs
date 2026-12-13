@@ -95,6 +95,54 @@ impl Interpreter {
                         (Value::Float(a), Value::Int(b)) => Value::Float(a / b as f64),
                         _ => panic!("cant div"),
                     },
+                    Token::Less => match (l, r) {
+                        (Value::Int(a), Value::Int(b)) => Value::Bool(a < b),
+                        (Value::Int(a), Value::Float(b)) => Value::Bool(b > a as f64), // rust doesnt let int come first
+                        (Value::Float(a), Value::Float(b)) => Value::Bool(a < b),
+                        (Value::Float(a), Value::Int(b)) => Value::Bool(a < b as f64),
+                        (Value::Str(a), Value::Str(b)) => Value::Bool(a < b),
+                        _ => panic!("cant less"),
+                    },
+                    Token::LessEqual => match (l, r) {
+                        (Value::Int(a), Value::Int(b)) => Value::Bool(a <= b),
+                        (Value::Int(a), Value::Float(b)) => Value::Bool(b >= a as f64), // rust doesnt let int come first
+                        (Value::Float(a), Value::Float(b)) => Value::Bool(a <= b),
+                        (Value::Float(a), Value::Int(b)) => Value::Bool(a <= b as f64),
+                        (Value::Str(a), Value::Str(b)) => Value::Bool(a <= b),
+                        _ => panic!("cant lessequal"),
+                    },
+                    Token::Greater => match (l, r) {
+                        (Value::Int(a), Value::Int(b)) => Value::Bool(a > b),
+                        (Value::Int(a), Value::Float(b)) => Value::Bool(b < a as f64), // rust doesnt let int come first
+                        (Value::Float(a), Value::Float(b)) => Value::Bool(a > b),
+                        (Value::Float(a), Value::Int(b)) => Value::Bool(a > b as f64),
+                        (Value::Str(a), Value::Str(b)) => Value::Bool(a > b),
+                        _ => panic!("cant greater"),
+                    },
+                    Token::GreaterEqual => match (l, r) {
+                        (Value::Int(a), Value::Int(b)) => Value::Bool(a >= b),
+                        (Value::Int(a), Value::Float(b)) => Value::Bool(b <= a as f64), // rust doesnt let int come first
+                        (Value::Float(a), Value::Float(b)) => Value::Bool(a >= b),
+                        (Value::Float(a), Value::Int(b)) => Value::Bool(a >= b as f64),
+                        (Value::Str(a), Value::Str(b)) => Value::Bool(a >= b),
+                        _ => panic!("cant greaterequal"),
+                    },
+                    Token::EqualEqual => match (l, r) {
+                        (Value::Int(a), Value::Int(b)) => Value::Bool(a == b),
+                        (Value::Int(a), Value::Float(b)) => Value::Bool(b == a as f64), // rust doesnt let int come first
+                        (Value::Float(a), Value::Float(b)) => Value::Bool(a == b),
+                        (Value::Float(a), Value::Int(b)) => Value::Bool(a == b as f64),
+                        (Value::Str(a), Value::Str(b)) => Value::Bool(a == b),
+                        _ => panic!("cant greaterequal"),
+                    },
+                    Token::NotEqual => match (l, r) {
+                        (Value::Int(a), Value::Int(b)) => Value::Bool(a != b),
+                        (Value::Int(a), Value::Float(b)) => Value::Bool(b != a as f64), // rust doesnt let int come first
+                        (Value::Float(a), Value::Float(b)) => Value::Bool(a != b),
+                        (Value::Float(a), Value::Int(b)) => Value::Bool(a != b as f64),
+                        (Value::Str(a), Value::Str(b)) => Value::Bool(a != b),
+                        _ => panic!("cant greaterequal"),
+                    },
                     _ => panic!("how"),
                 }
             }

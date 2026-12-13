@@ -112,7 +112,16 @@ impl Parser {
 
         loop {
             let op = match self.current() {
-                Token::Plus | Token::Minus | Token::Star | Token::Slash => {
+                Token::Plus
+                | Token::Minus
+                | Token::Star
+                | Token::Slash
+                | Token::Less
+                | Token::LessEqual
+                | Token::Greater
+                | Token::GreaterEqual
+                | Token::EqualEqual
+                | Token::NotEqual => {
                     let op = self.current();
                     self.advance();
                     op

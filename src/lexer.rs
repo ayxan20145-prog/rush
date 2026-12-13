@@ -61,7 +61,50 @@ impl Lexer {
 
             Some('=') => {
                 self.advance();
-                Token::Equals
+
+                match self.current() {
+                    Some('=') => {
+                        self.advance();
+                        Token::EqualEqual
+                    }
+                    _ => Token::Equals,
+                }
+            }
+
+            Some('<') => {
+                self.advance();
+
+                match self.current() {
+                    Some('=') => {
+                        self.advance();
+                        Token::LessEqual
+                    }
+                    _ => Token::Less,
+                }
+            }
+
+            Some('>') => {
+                self.advance();
+
+                match self.current() {
+                    Some('=') => {
+                        self.advance();
+                        Token::GreaterEqual
+                    }
+                    _ => Token::Greater,
+                }
+            }
+
+            Some('!') => {
+                self.advance();
+
+                match self.current() {
+                    Some('=') => {
+                        self.advance();
+                        Token::NotEqual
+                    }
+                    _ => panic!("expected '=' after '!'"),
+                }
             }
 
             Some('"') => {
@@ -138,6 +181,10 @@ impl Lexer {
                         }
                         None => break,
                     }
+                }
+
+                if name == "true" || name == "false" {
+                    return Token::Value(Value::Bool(name.parse().unwrap()));
                 }
 
                 match check_keyword(&name) {
