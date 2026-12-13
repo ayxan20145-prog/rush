@@ -65,11 +65,7 @@ impl Interpreter {
             Statement::Other { name, args } => {
                 let mut cmd = Command::new(name);
                 for arg in args {
-                    let s = match arg {
-                        Expression::Variable(v) => v.clone(),
-                        other => self.eval(other).to_string(),
-                    };
-                    cmd.arg(s);
+                    cmd.arg(self.eval(arg).to_string());
                 }
 
                 if let Err(e) = cmd.status() {

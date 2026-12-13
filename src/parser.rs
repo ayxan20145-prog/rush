@@ -1,6 +1,6 @@
 use crate::{
     ast::{Expression, Statement},
-    token::Token,
+    token::{Token, Value},
 };
 
 pub struct Parser {
@@ -137,10 +137,15 @@ impl Parser {
         loop {
             match self.current() {
                 Token::Newline | Token::Eof => break,
-                Token::Name(_) | Token::Value(_) => {
-                    args.push(self.parse_expression());
+                Token::Name(n) => {
+                    self.advance();
+                    args.push(Expression::Value(Value::Str(n)));
                 }
-                other => panic!("unexpected token in args: {:?}", other),
+                Token::DollarName(n) => {
+                    self.advance();
+                    args.push(Expression::Variable(n));
+                }
+                _ => args.push(self.parse_expression()),
             }
         }
 
@@ -160,6 +165,10 @@ impl Parser {
                 Expression::Value(v)
             }
             Token::Name(n) => {
+                self.advance();
+                Expression::Variable(n)
+            }
+            Token::DollarName(n) => {
                 self.advance();
                 Expression::Variable(n)
             }

@@ -193,6 +193,24 @@ impl Lexer {
                 }
             }
 
+            Some('$') => {
+                self.advance();
+                let mut name = String::new();
+                loop {
+                    match self.current() {
+                        Some(c) if c.is_alphanumeric() || c == '_' => {
+                            name.push(c);
+                            self.advance();
+                        }
+                        _ => break,
+                    }
+                }
+                if name.is_empty() {
+                    panic!("expected variable name after '$'");
+                }
+                Token::DollarName(name)
+            }
+
             Some(c) => {
                 panic!("unexpected char {}", c);
             }

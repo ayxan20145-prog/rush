@@ -21,6 +21,7 @@ pub fn check_keyword(name: &str) -> Option<Token> {
 #[derive(Debug, PartialEq, Clone)]
 pub enum Token {
     Name(String),
+    DollarName(String),
     Value(Value),
 
     Let,
