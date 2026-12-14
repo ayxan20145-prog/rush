@@ -7,6 +7,10 @@ pub static KEYWORDS: &[(&str, Token)] = &[
     ("if", Token::If),
     ("else", Token::Else),
     ("endif", Token::Endif),
+    ("fn", Token::Fn),
+    ("endfn", Token::Endfn),
+    ("return", Token::Return),
+    ("call", Token::Call),
 ];
 
 pub fn check_keyword(name: &str) -> Option<Token> {
@@ -29,6 +33,10 @@ pub enum Token {
     If,
     Else,
     Endif,
+    Fn,
+    Endfn,
+    Return,
+    Call,
     Exit,
 
     Plus,
@@ -42,6 +50,9 @@ pub enum Token {
     GreaterEqual,
     EqualEqual,
     NotEqual,
+    LParen,
+    RParen,
+    Comma,
     Newline,
     Eof,
 }
@@ -52,6 +63,7 @@ pub enum Value {
     Float(f64),
     Str(String),
     Bool(bool),
+    Null,
 }
 
 impl fmt::Display for Value {
@@ -61,6 +73,7 @@ impl fmt::Display for Value {
             Value::Float(v) => write!(f, "{}", v),
             Value::Str(v) => write!(f, "{}", v),
             Value::Bool(v) => write!(f, "{}", v),
+            Value::Null => write!(f, "null"),
         }
     }
 }

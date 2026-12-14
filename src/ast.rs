@@ -14,6 +14,18 @@ pub enum Statement {
         body: Vec<Statement>,
         else_body: Option<Vec<Statement>>,
     },
+    Fn {
+        name: String,
+        params: Vec<String>,
+        body: Vec<Statement>,
+    },
+    Return {
+        value: Option<Expression>,
+    },
+    Call {
+        name: String,
+        args: Vec<Expression>,
+    },
     Other {
         name: String,
         args: Vec<Expression>,

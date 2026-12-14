@@ -8,9 +8,15 @@ use std::{
     process::{Command, exit},
 };
 
+struct Function {
+    params: Vec<String>,
+    body: Vec<Statement>,
+}
+
 pub struct Interpreter {
     statements: Vec<Statement>,
     variables: HashMap<String, Value>,
+    functions: HashMap<String, Function>,
 }
 
 impl Interpreter {
@@ -18,25 +24,40 @@ impl Interpreter {
         Interpreter {
             statements,
             variables: HashMap::new(),
+            functions: HashMap::new(),
         }
     }
 
     pub fn run(&mut self) {
         for stmt in self.statements.clone() {
-            self.run_stmt(&stmt);
+            if self.run_stmt(&stmt).is_some() {
+                break;
+            }
         }
     }
 
-    fn run_stmt(&mut self, stmt: &Statement) {
+    fn run_stmt(&mut self, stmt: &Statement) -> Option<Value> {
         match stmt {
             Statement::Decleration { name, value } => {
                 let v = self.eval(value);
                 self.variables.insert(name.clone(), v);
+                None
+            }
+            Statement::Fn { name, params, body } => {
+                self.functions.insert(
+                    name.clone(),
+                    Function {
+                        params: params.clone(),
+                        body: body.clone(),
+                    },
+                );
+                None
             }
             Statement::Cd { path } => {
                 if let Err(e) = env::set_current_dir(path) {
                     println!("{}", e);
                 }
+                None
             }
             Statement::If {
                 condition,
@@ -50,17 +71,58 @@ impl Interpreter {
                     _ => panic!("condition must be bool"),
                 };
 
-                if condition == true {
+                if condition {
                     for stmt in body {
-                        self.run_stmt(stmt);
+                        if let Some(v) = self.run_stmt(stmt) {
+                            return Some(v);
+                        }
                     }
-                } else if else_body.is_some() {
-                    for stmt in else_body.clone().unwrap() {
-                        self.run_stmt(&stmt);
+                } else if let Some(eb) = else_body {
+                    for stmt in eb {
+                        if let Some(v) = self.run_stmt(stmt) {
+                            return Some(v);
+                        }
                     }
-                } else {
-                    return;
                 }
+                None
+            }
+            Statement::Return { value } => Some(match value {
+                Some(v) => self.eval(v),
+                None => Value::Null,
+            }),
+            Statement::Call { name, args } => {
+                let (params, body) = match self.functions.get(name) {
+                    Some(f) => (f.params.clone(), f.body.clone()),
+                    None => panic!("undefined function: {}", name),
+                };
+
+                if params.len() != args.len() {
+                    panic!(
+                        "{} expects {} arguments got {}",
+                        name,
+                        params.len(),
+                        args.len()
+                    );
+                }
+
+                let arg_values: Vec<Value> = args.iter().map(|a| self.eval(a)).collect();
+
+                let saved_vars = self.variables.clone();
+
+                for i in 0..params.len() {
+                    self.variables
+                        .insert(params[i].clone(), arg_values[i].clone());
+                }
+
+                for stmt in &body {
+                    if self.run_stmt(stmt).is_some() {
+                        break;
+                    }
+                }
+
+                self.variables = saved_vars;
+
+                None
             }
             Statement::Other { name, args } => {
                 let mut cmd = Command::new(name);
@@ -71,6 +133,7 @@ impl Interpreter {
                 if let Err(e) = cmd.status() {
                     eprintln!("{}: {}", name, e);
                 }
+                None
             }
             Statement::Exit => {
                 exit(0);
@@ -106,7 +169,7 @@ impl Interpreter {
                         _ => panic!("cant sub"),
                     },
                     Token::Star => match (l, r) {
-                        (Value::Int(a), Value::Int(b)) => Value::Int(a + b),
+                        (Value::Int(a), Value::Int(b)) => Value::Int(a * b),
                         (Value::Int(a), Value::Float(b)) => Value::Float(a as f64 * b),
                         (Value::Float(a), Value::Float(b)) => Value::Float(a * b),
                         (Value::Float(a), Value::Int(b)) => Value::Float(a * b as f64),

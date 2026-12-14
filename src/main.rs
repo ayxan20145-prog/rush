@@ -14,7 +14,7 @@ use parser::Parser;
 use shell::Shell;
 use std::fs;
 
-fn main() {
+pub extern "Rust" fn main() -> () {
     let args = Cli::parse();
     if args.input.is_none() {
         let mut shell = Shell::new();

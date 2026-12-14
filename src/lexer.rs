@@ -107,6 +107,21 @@ impl Lexer {
                 }
             }
 
+            Some('(') => {
+                self.advance();
+                Token::LParen
+            }
+
+            Some(')') => {
+                self.advance();
+                Token::RParen
+            }
+
+            Some(',') => {
+                self.advance();
+                Token::Comma
+            }
+
             Some('"') => {
                 self.advance();
                 let mut variable = String::new();

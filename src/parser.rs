@@ -29,6 +29,9 @@ impl Parser {
             Token::Let => self.parse_decleration(),
             Token::Cd => self.parse_cd(),
             Token::If => self.parse_if(),
+            Token::Fn => self.parse_fn(),
+            Token::Return => self.parse_return(),
+            Token::Call => self.parse_call(),
             Token::Exit => self.parse_exit(),
             _ => self.parse_other(),
         }
@@ -150,6 +153,97 @@ impl Parser {
         }
 
         Statement::Other { name, args }
+    }
+
+    fn parse_fn(&mut self) -> Statement {
+        self.advance();
+
+        let name = match self.current() {
+            Token::Name(name) => {
+                self.advance();
+                name
+            }
+            _ => panic!("expected name"),
+        };
+
+        match self.current() {
+            Token::LParen => self.advance(),
+            _ => panic!("expected '('"),
+        }
+
+        let mut params = Vec::new();
+
+        while self.current() != Token::RParen {
+            let name = match self.current() {
+                Token::Name(name) => {
+                    self.advance();
+                    name
+                }
+                _ => panic!("expected name"),
+            };
+            params.push(name);
+            if self.current() == Token::Comma {
+                self.advance();
+            }
+        }
+        self.advance();
+
+        match self.current() {
+            Token::Newline => self.advance(),
+            _ => panic!("expected newline"),
+        }
+
+        let mut body = Vec::new();
+        loop {
+            match self.current() {
+                Token::Newline => self.advance(),
+                Token::Endfn => break,
+                Token::Eof => panic!("eof in fn body"),
+                _ => body.push(self.parse_statement()),
+            }
+        }
+        self.advance();
+
+        Statement::Fn { name, params, body }
+    }
+
+    fn parse_return(&mut self) -> Statement {
+        self.advance();
+        match self.current() {
+            Token::Newline | Token::Eof => Statement::Return { value: None },
+            _ => Statement::Return {
+                value: Some(self.parse_expression()),
+            },
+        }
+    }
+
+    fn parse_call(&mut self) -> Statement {
+        self.advance();
+
+        let name = match self.current() {
+            Token::Name(name) => {
+                self.advance();
+                name
+            }
+            _ => panic!("expected name"),
+        };
+
+        match self.current() {
+            Token::LParen => self.advance(),
+            _ => panic!("expected '('"),
+        }
+
+        let mut args = Vec::new();
+        while self.current() != Token::RParen {
+            args.push(self.parse_expression());
+            if self.current() == Token::Comma {
+                self.advance();
+            }
+        }
+
+        self.advance();
+
+        Statement::Call { name, args }
     }
 
     fn parse_exit(&mut self) -> Statement {
